@@ -118,11 +118,12 @@ function Home() {
         </div>
 
         <div className="rentit-links">
-          <a className={selectedCategory === "All Categories" && !isViewAllMode ? "active" : ""} onClick={() => handleCategoryChange("All Categories")} style={{ cursor: "pointer" }}>Home</a>
-          <a href="#about" style={{ cursor: "pointer" }}>About Us</a>
-          <a href="#careers" style={{ cursor: "pointer" }}>Careers</a>
-          <a href="#help" style={{ cursor: "pointer" }}>Help Center</a>
-          <a onClick={scrollToBlogs} style={{ cursor: "pointer" }}>Blog</a>
+          <a href="#about" style={{ cursor: "pointer" }}>home</a>
+          <a href="#careers" style={{ cursor: "pointer" }}>About Us</a>
+          <a href="#help" style={{ cursor: "pointer" }}>Careers</a>
+          <a onClick={scrollToBlogs} style={{ cursor: "pointer" }}>Help Center</a>
+          <a className={selectedCategory === "All Categories" && !isViewAllMode ? "active" : ""} onClick={() => handleCategoryChange("All Categories")} style={{ cursor: "pointer" }}>blog</a>
+
           <a
             href="https://play.google.com/store/apps/details?id=com.zuntra.rentit&pcampaignid=web_share"
             target="_blank"

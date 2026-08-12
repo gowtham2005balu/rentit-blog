@@ -11,7 +11,7 @@ export default function Navbar() {
 
       <nav className="nav-links">
         <Link to="/">Home</Link>
-        <a href="/#blogs">Blogs</a>
+        <a href="https://rentit-blog.onrender.com/">Blogs</a>
         <a href="/#download">Download</a>
       </nav>
 
