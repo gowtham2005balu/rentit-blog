@@ -117,7 +117,7 @@ function Home() {
           <span style={{ color: "#E9A13B" }}>IT</span>
         </div>
 
-        <div className="rentit-links">
+        {/* <div className="rentit-links">
           <a href="#about" style={{ cursor: "pointer" }}>home</a>
           <a href="#careers" style={{ cursor: "pointer" }}>About Us</a>
           <a href="#help" style={{ cursor: "pointer" }}>Careers</a>
@@ -132,12 +132,12 @@ function Home() {
           >
             Download
           </a>
-        </div>
-
+        </div> */}
+        {/* 
         <div className="rentit-nav-buttons">
           <button className="post-btn">+ Post Your Property</button>
           <button className="find-btn">Find a Home</button>
-        </div>
+        </div> */}
       </nav>
 
       <nav className="category-navbar">
