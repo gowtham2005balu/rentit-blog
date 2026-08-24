@@ -4,20 +4,6 @@ import { useState, useEffect, useRef } from "react";
 import { supabase } from "../utils/supabaseClient";
 import "../index.css";
 
-const CATEGORIES = [
-  "All Categories",
-  "Trending",
-  "PG's",
-  "Flatmates",
-  "Apartments",
-  "Commercials",
-  "Localities",
-  "Rental Tips",
-  "Landlord Corner",
-  "City Guides",
-  "Legal & Docs"
-];
-
 const FALLBACK_IMAGES = [
   "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=800&auto=format&fit=crop&q=80",
   "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800&auto=format&fit=crop&q=80",
@@ -29,6 +15,7 @@ const FALLBACK_IMAGES = [
 
 function Home() {
   const [blogs, setBlogs] = useState([]);
+  const [categories, setCategories] = useState(["All Categories"]);
   const [selectedCategory, setSelectedCategory] = useState("All Categories");
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
@@ -37,14 +24,58 @@ function Home() {
   const blogSectionRef = useRef(null);
 
   useEffect(() => {
+    async function fetchCategories() {
+      try {
+        let { data, error } = await supabase
+          .from("blog_categories")
+          .select("category_name")
+          .eq("group_name", "RentIt (Rentals)");
+
+        if (error && error.message.includes("relation")) {
+          const res = await supabase
+            .from("categories")
+            .select("category_name")
+            .eq("group_name", "RentIt (Rentals)");
+          data = res.data;
+          error = res.error;
+        }
+
+        if (error) throw error;
+
+        if (data && data.length > 0) {
+          const catNames = data.map(item => item.category_name);
+          // deduplicate and add 'All Categories'
+          setCategories(["All Categories", ...new Set(catNames)]);
+        } else {
+          setCategories(["All Categories", "Trending", "PGs", "Flatmates", "Apartments", "Commercials", "Localities", "Rental Tips", "Landlord Corner", "City Guides", "Legal & Docs"]);
+        }
+      } catch (err) {
+        console.error("Failed to fetch categories:", err);
+        setCategories(["All Categories", "Trending", "PGs", "Flatmates", "Apartments", "Commercials", "Localities", "Rental Tips", "Landlord Corner", "City Guides", "Legal & Docs"]);
+      }
+    }
+    fetchCategories();
+  }, []);
+
+  useEffect(() => {
     async function fetchBlogs() {
+      // Don't fetch if categories haven't loaded yet
+      if (categories.length === 1 && categories[0] === "All Categories") {
+        // Wait for categories to populate
+        return;
+      }
       setLoading(true);
       try {
         let query = supabase.from("blogs").select("*").order("created_at", { ascending: false });
 
         if (selectedCategory !== "All Categories") {
-          // Use the category name directly without trying to split emojis
-          query = query.ilike("topic", `%${selectedCategory}%`);
+          query = query.ilike("category", `%${selectedCategory}%`);
+        } else {
+          // If "All Categories" is selected, filter by the RentIt categories fetched
+          const rentitCats = categories.filter(c => c !== "All Categories");
+          if (rentitCats.length > 0) {
+            query = query.in("category", rentitCats);
+          }
         }
 
         if (searchQuery.trim() !== "") {
@@ -63,7 +94,7 @@ function Home() {
     }
 
     fetchBlogs();
-  }, [selectedCategory, searchQuery]);
+  }, [selectedCategory, searchQuery, categories]);
 
   const handleCategoryChange = (categoryName) => {
     setSelectedCategory(categoryName);
@@ -141,7 +172,7 @@ function Home() {
       </nav>
 
       <nav className="category-navbar">
-        {CATEGORIES.map((cat) => (
+        {categories.map((cat) => (
           <button
             key={cat}
             className={selectedCategory === cat ? "category-nav-item active" : "category-nav-item"}
@@ -197,10 +228,10 @@ function Home() {
         <aside className="category-sidebar">
           <h3>Browse By Topic</h3>
           <ul className="category-list-wrapper">
-            {CATEGORIES.map((cat) => (
+            {categories.map((cat) => (
               <li
                 key={cat}
-                className={selectedCategory === cat ? "category-item active" : "category-item"}
+                className={selectedCategory === cat ? "active-category" : ""}
                 onClick={() => handleCategoryChange(cat)}
               >
                 {cat}
